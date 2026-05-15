@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Catalog | Grand Horizon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-black text-blue-900 tracking-tighter">GRAND <span class="text-blue-600">HORIZON</span></a>
+            <div class="flex space-x-8 font-bold text-gray-500 uppercase text-xs tracking-widest">
+                <a href="index.html" class="hover:text-blue-600 transition">Home</a>
+                <a href="catalog.html" class="text-blue-600">Destinations</a>
+                <a href="history.html" class="hover:text-blue-600 transition">My Trips</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-3xl font-bold text-gray-900">Available Rooms</h1>
+            <div class="flex gap-4">
+                <select id="filter-type" onchange="filterRooms()" class="border rounded-lg px-4 py-2 outline-none">
+                    <option value="">All Room Types</option>
+                    <option>Deluxe Suite</option>
+                    <option>Classic Double</option>
+                    <option>Oceanfront Villa</option>
+                    <option>Penthouse Suite</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Rooms loaded via JS -->
+        </div>
+    </main>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-blue-600 p-6 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-bold" id="modal-room-type">Book Room</h3>
+                    <p class="text-blue-100 text-sm" id="modal-hotel-name"></p>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <form id="booking-form" class="p-8 space-y-4">
+                <input type="hidden" id="modal-room-id">
+                <input type="hidden" id="modal-price">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Check In</label>
+                        <input type="date" id="check-in" required class="w-full border rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Check Out</label>
+                        <input type="date" id="check-out" required class="w-full border rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Full Name</label>
+                    <input type="text" id="cust-name" required placeholder="John Doe" class="w-full border rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Email Address</label>
+                    <input type="email" id="cust-email" required placeholder="john@example.com" class="w-full border rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="pt-4 border-t flex justify-between items-center">
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold uppercase">Estimated Total</p>
+                        <p class="text-2xl font-bold text-blue-600" id="modal-total-price">$0.00</p>
+                    </div>
+                    <button type="submit" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allRooms = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hotelId = urlParams.get('hotel_id');
+            loadRooms(hotelId);
+            
+            // Auto-calculate price
+            ['check-in', 'check-out'].forEach(id => {
+                document.getElementById(id).addEventListener('change', calculateTotal);
+            });
+        });
+
+        async function loadRooms(hotelId) {
+            let url = 'api/rooms.php';
+            if (hotelId) url += `?hotel_id=${hotelId}`;
+            
+            const response = await fetch(url);
+            allRooms = await response.json();
+            renderRooms(allRooms);
+        }
+
+        function renderRooms(rooms) {
+            const grid = document.getElementById('rooms-grid');
+            grid.innerHTML = rooms.map(room => `
+                <div class="bg-white rounded-3xl border overflow-hidden shadow-sm hover:shadow-2xl transition duration-500 group">
+                    <div class="h-56 overflow-hidden">
+                        <img src="${room.image_url || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-black text-gray-900">${room.room_type}</h3>
+                                <p class="text-blue-600 text-xs font-black uppercase tracking-widest">${room.hotel_name}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-black text-gray-900">$${room.price_per_night}</p>
+                                <p class="text-[10px] text-gray-400 font-black uppercase">per night</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-8">
+                            ${room.amenities.split(',').map(a => `<span class="bg-gray-50 text-gray-600 px-3 py-1 rounded-lg text-[10px] font-black uppercase border">${a.trim()}</span>`).join('')}
+                        </div>
+                        <button onclick="openBookingModal(${room.id}, '${room.room_type}', '${room.hotel_name}', ${room.price_per_night})" class="w-full bg-gray-900 text-white py-4 rounded-2xl font-black text-sm hover:bg-blue-600 transition tracking-widest shadow-xl">RESERVE ROOM</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openBookingModal(id, type, hotel, price) {
+            document.getElementById('modal-room-id').value = id;
+            document.getElementById('modal-room-type').textContent = type;
+            document.getElementById('modal-hotel-name').textContent = hotel;
+            document.getElementById('modal-price').value = price;
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        function calculateTotal() {
+            const cin = new Date(document.getElementById('check-in').value);
+            const cout = new Date(document.getElementById('check-out').value);
+            const price = parseFloat(document.getElementById('modal-price').value);
+            
+            if (cin && cout && cout > cin) {
+                const diffTime = Math.abs(cout - cin);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                document.getElementById('modal-total-price').textContent = `$${(diffDays * price).toFixed(2)}`;
+            }
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const cin = document.getElementById('check-in').value;
+            const cout = document.getElementById('check-out').value;
+            const price = parseFloat(document.getElementById('modal-price').value);
+            const diffDays = Math.ceil(Math.abs(new Date(cout) - new Date(cin)) / (1000 * 60 * 60 * 24));
+
+            const data = {
+                room_id: document.getElementById('modal-room-id').value,
+                customer_name: document.getElementById('cust-name').value,
+                customer_email: document.getElementById('cust-email').value,
+                check_in: cin,
+                check_out: cout,
+                total_price: diffDays * price
+            };
+
+            const response = await fetch('api/bookings.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Booking Confirmed!');
+                window.location.href = 'history.html';
+            } else {
+                const err = await response.json();
+                alert(err.error || 'Booking failed');
+            }
+        });
+    </script>
+</body>
+</html>

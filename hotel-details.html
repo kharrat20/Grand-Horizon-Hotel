@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Details | Grand Horizon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-black text-blue-900 tracking-tighter">GRAND <span class="text-blue-600">HORIZON</span></a>
+            <div id="auth-section" class="flex items-center space-x-4">
+                <!-- Dynamic Auth Content -->
+            </div>
+        </div>
+    </nav>
+
+    <div id="hotel-content" class="pb-20">
+        <!-- Content loaded via JS -->
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            const urlParams = new URLSearchParams(window.location.search);
+            const hotelId = urlParams.get('id');
+            if (hotelId) loadHotelDetails(hotelId);
+        });
+
+        async function checkAuth() {
+            const response = await fetch('api/auth.php?action=check');
+            const result = await response.json();
+            const authSection = document.getElementById('auth-section');
+            
+            if (result.logged_in) {
+                const profilePic = result.user.profile_pic.startsWith('http') 
+                    ? result.user.profile_pic 
+                    : `assets/uploads/profiles/${result.user.profile_pic}`;
+                
+                authSection.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${profilePic}" class="w-10 h-10 rounded-full object-cover border-2 border-blue-100 shadow-sm" onerror="this.src='https://ui-avatars.com/api/?name=${result.user.name}'">
+                    </div>
+                `;
+                return true;
+            } else {
+                authSection.innerHTML = `<a href="login.html" class="text-gray-600 font-bold text-sm">Log In</a>`;
+                return false;
+            }
+        }
+
+        async function loadHotelDetails(id) {
+            const response = await fetch(`api/hotels.php?id=${id}`);
+            const hotel = await response.json();
+            
+            const roomsResponse = await fetch(`api/rooms.php?hotel_id=${id}`);
+            const rooms = await roomsResponse.json();
+            
+            const container = document.getElementById('hotel-content');
+            
+            container.innerHTML = `
+                <div class="relative h-[500px]">
+                    <img src="${hotel.image_url}" class="w-full h-full object-cover" alt="${hotel.name}">
+                    <div class="absolute inset-0 bg-black/30 flex items-end">
+                        <div class="max-w-7xl mx-auto px-4 w-full pb-12">
+                            <div class="flex text-yellow-400 text-sm mb-2">
+                                ${Array(hotel.stars).fill('<i class="fas fa-star mr-1"></i>').join('')}
+                            </div>
+                            <h1 class="text-6xl font-black text-white mb-2 drop-shadow-2xl">${hotel.name}</h1>
+                            <p class="text-white/90 text-xl font-medium"><i class="fas fa-map-marker-alt mr-2"></i> ${hotel.city}, ${hotel.country}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 py-16 grid grid-cols-1 lg:grid-cols-3 gap-16">
+                    <div class="lg:col-span-2 space-y-16">
+                        <section>
+                            <h2 class="text-3xl font-black text-gray-900 mb-6">Experience the Extraordinary</h2>
+                            <p class="text-gray-600 text-lg leading-relaxed font-medium">${hotel.description}</p>
+                        </section>
+
+                        <section>
+                            <h2 class="text-3xl font-black text-gray-900 mb-8">Available Rooms</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                ${rooms.map(room => `
+                                    <div class="bg-white rounded-3xl overflow-hidden border shadow-sm group">
+                                        <div class="h-56 overflow-hidden">
+                                            <img src="${room.image_url}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                        </div>
+                                        <div class="p-6">
+                                            <h3 class="text-xl font-black text-gray-900 mb-2">${room.room_type}</h3>
+                                            <p class="text-gray-500 text-xs font-bold mb-6 uppercase tracking-widest">${room.amenities}</p>
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-2xl font-black text-blue-600">$${room.price_per_night}<span class="text-[10px] text-gray-400 uppercase ml-1">/night</span></span>
+                                                <button onclick="bookRoom(${room.id}, ${room.price_per_night})" class="bg-gray-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-black hover:bg-blue-600 transition tracking-widest uppercase">BOOK</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="lg:col-span-1">
+                        <div class="bg-white rounded-3xl p-8 border shadow-sm sticky top-32">
+                            <h3 class="text-xl font-black text-gray-900 mb-6">Property Highlights</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <i class="fas fa-utensils text-blue-600 mt-1 mr-4"></i>
+                                    <div>
+                                        <p class="text-xs font-black text-gray-400 uppercase tracking-tighter mb-1">Dining</p>
+                                        <p class="text-sm font-bold text-gray-700">${hotel.food_options}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-dumbbell text-blue-600 mt-1 mr-4"></i>
+                                    <div>
+                                        <p class="text-xs font-black text-gray-400 uppercase tracking-tighter mb-1">Wellness</p>
+                                        <p class="text-sm font-bold text-gray-700">${hotel.equipment_details}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <i class="fas fa-map-pin text-blue-600 mt-1 mr-4"></i>
+                                    <div>
+                                        <p class="text-xs font-black text-gray-400 uppercase tracking-tighter mb-1">Nearby</p>
+                                        <p class="text-sm font-bold text-gray-700">${hotel.nearby_places}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function bookRoom(roomId, price) {
+            const loggedIn = await checkAuth();
+            if (!loggedIn) {
+                alert('Please login to book a room');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const checkIn = prompt("Enter Check-in Date (YYYY-MM-DD)", "2026-06-01");
+            const checkOut = prompt("Enter Check-out Date (YYYY-MM-DD)", "2026-06-05");
+            
+            if (!checkIn || !checkOut) return;
+
+            const nights = (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24);
+            const totalPrice = nights * price;
+
+            const response = await fetch('api/bookings.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room_id: roomId, check_in: checkIn, check_out: checkOut, total_price: totalPrice })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('Booking Confirmed!');
+                window.location.href = 'history.html';
+            } else {
+                alert(result.error);
+            }
+        }
+    </script>
+</body>
+</html>

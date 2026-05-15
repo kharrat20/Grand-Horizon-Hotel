@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | Grand Horizon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-black text-blue-900 tracking-tighter">GRAND <span class="text-blue-600">HORIZON</span></a>
+            <div id="auth-section" class="flex items-center space-x-4">
+                <!-- Dynamic Auth Content -->
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Reservation History</h1>
+        
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-xs font-bold text-gray-400 uppercase">
+                        <tr>
+                            <th class="px-8 py-4">Booking ID</th>
+                            <th class="px-8 py-4">Hotel & Room</th>
+                            <th class="px-8 py-4">Dates</th>
+                            <th class="px-8 py-4">Total</th>
+                            <th class="px-8 py-4">Status</th>
+                            <th class="px-8 py-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-body" class="divide-y text-sm">
+                        <!-- Bookings loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="hidden p-20 text-center">
+                <i class="fas fa-calendar-times text-6xl text-gray-200 mb-4"></i>
+                <p class="text-gray-500 font-medium">No bookings found yet.</p>
+                <a href="index.html" class="text-blue-600 font-bold hover:underline mt-2 inline-block">Start exploring hotels</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+        });
+
+        async function checkAuth() {
+            const response = await fetch('api/auth.php?action=check');
+            const result = await response.json();
+            const authSection = document.getElementById('auth-section');
+            
+            if (result.logged_in) {
+                const profilePic = result.user.profile_pic.startsWith('http') 
+                    ? result.user.profile_pic 
+                    : `assets/uploads/profiles/${result.user.profile_pic}`;
+                
+                authSection.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-xs font-black text-blue-900 uppercase tracking-tighter">${result.user.name}</p>
+                            <button onclick="logout()" class="text-[10px] text-gray-400 font-bold hover:text-blue-600 uppercase tracking-widest">Log Out</button>
+                        </div>
+                        <img src="${profilePic}" class="w-10 h-10 rounded-full object-cover border-2 border-blue-100 shadow-sm" onerror="this.src='https://ui-avatars.com/api/?name=${result.user.name}'">
+                    </div>
+                `;
+                loadBookings();
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function logout() {
+            await fetch('api/auth.php?action=logout');
+            window.location.href = 'index.html';
+        }
+
+        async function loadBookings() {
+            const response = await fetch('api/bookings.php');
+            const bookings = await response.json();
+            const body = document.getElementById('bookings-body');
+            const empty = document.getElementById('empty-state');
+
+            if (bookings.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            body.innerHTML = bookings.map(b => `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-8 py-6 font-mono text-gray-400">#BK-${b.id.toString().padStart(4, '0')}</td>
+                    <td class="px-8 py-6">
+                        <p class="font-bold text-gray-900">${b.hotel_name}</p>
+                        <p class="text-gray-500 text-xs">${b.room_type}</p>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="flex items-center gap-2">
+                            <span class="font-medium">${b.check_in}</span>
+                            <i class="fas fa-arrow-right text-[10px] text-gray-300"></i>
+                            <span class="font-medium">${b.check_out}</span>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 font-bold text-gray-900">$${parseFloat(b.total_price).toFixed(2)}</td>
+                    <td class="px-8 py-6">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${getStatusClass(b.status)}">
+                            ${b.status}
+                        </span>
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        ${b.status === 'Confirmed' ? `<button onclick="cancelBooking(${b.id})" class="text-red-500 hover:text-red-700 font-bold text-xs uppercase tracking-widest">Cancel Trip</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Are you sure you want to cancel this trip?')) return;
+            
+            const response = await fetch('api/bookings.php', {
+                method: 'DELETE',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id })
+            });
+
+            if (response.ok) {
+                loadBookings();
+            }
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Confirmed': return 'bg-green-100 text-green-700';
+                case 'Cancelled': return 'bg-red-100 text-red-700';
+                case 'Completed': return 'bg-blue-100 text-blue-700';
+                default: return 'bg-gray-100 text-gray-700';
+            }
+        }
+    </script>
+</body>
+</html>

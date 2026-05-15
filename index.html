@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Horizon | Global Luxury Bookings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .font-serif { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-3xl font-black text-blue-900 tracking-tighter">GRAND <span class="text-blue-600">HORIZON</span></a>
+                </div>
+                <div class="hidden lg:flex space-x-10 font-bold text-gray-500 uppercase text-xs tracking-widest">
+                    <a href="index.html" class="text-blue-600">Home</a>
+                    <a href="catalog.html" class="hover:text-blue-600 transition">Destinations</a>
+                    <a href="history.html" class="hover:text-blue-600 transition">My Trips</a>
+                </div>
+                <div id="auth-section" class="flex items-center space-x-4">
+                    <!-- Dynamic Auth Content -->
+                    <a href="login.html" class="text-gray-600 font-bold text-sm">Log In</a>
+                    <a href="register.html" class="bg-blue-600 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">Join Now</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="relative h-[650px] flex items-center justify-center">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1920&q=80" class="w-full h-full object-cover" alt="Hero">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-gray-50"></div>
+        </div>
+        
+        <div class="relative z-10 text-center max-w-4xl px-4">
+            <h1 class="text-6xl md:text-7xl font-black text-white mb-6 drop-shadow-2xl leading-tight">Explore the World in <span class="text-blue-400">Pure Luxury</span></h1>
+            <p class="text-xl text-white/90 mb-12 font-medium drop-shadow-lg">15 Countries. 100+ Exclusive Experiences. Unforgettable Memories.</p>
+            
+            <!-- Advanced Search -->
+            <div class="bg-white/95 backdrop-blur-md p-2 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-2 items-stretch">
+                <div class="flex-1 flex items-center px-4 py-3 border-r border-gray-100">
+                    <i class="fas fa-globe-americas text-blue-500 mr-3"></i>
+                    <div class="text-left w-full">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-tighter">Destination</label>
+                        <select id="country-select" class="w-full font-bold text-gray-800 bg-transparent outline-none appearance-none">
+                            <option value="">All 15 Countries</option>
+                            <option>France</option><option>Japan</option><option>Maldives</option>
+                            <option>Bali</option><option>New York</option><option>Morocco</option>
+                            <option>South Africa</option><option>Korea</option><option>Malaysia</option>
+                            <option>Thailand</option><option>Germany</option><option>South America</option>
+                            <option>Italy</option><option>Finland</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex-1 flex items-center px-4 py-3 border-r border-gray-100">
+                    <i class="fas fa-star text-yellow-500 mr-3"></i>
+                    <div class="text-left w-full">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-tighter">Minimum Stars</label>
+                        <select id="star-select" class="w-full font-bold text-gray-800 bg-transparent outline-none appearance-none">
+                            <option value="1">Any Rating</option>
+                            <option value="3">3+ Stars</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="5">5 Star Luxury</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="px-2 flex items-center">
+                    <button onclick="performSearch()" class="bg-blue-600 text-white px-10 py-4 rounded-xl font-black hover:bg-blue-700 transition flex items-center justify-center w-full md:w-auto">
+                        SEARCH HOTELS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="max-w-7xl mx-auto px-4 -mt-10 relative z-20">
+        <div class="bg-white rounded-xl shadow-xl border p-6 flex flex-wrap gap-8 justify-center items-center">
+            <span class="text-sm font-bold text-gray-400 uppercase tracking-widest mr-4">Quick Filters:</span>
+            <label class="flex items-center cursor-pointer group">
+                <input type="checkbox" id="filter-pool" class="hidden peer">
+                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center peer-checked:bg-blue-600 peer-checked:text-white transition group-hover:scale-110">
+                    <i class="fas fa-swimming-pool"></i>
+                </div>
+                <span class="ml-2 text-sm font-bold text-gray-600">Pool</span>
+            </label>
+            <label class="flex items-center cursor-pointer group">
+                <input type="checkbox" id="filter-gym" class="hidden peer">
+                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center peer-checked:bg-blue-600 peer-checked:text-white transition group-hover:scale-110">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <span class="ml-2 text-sm font-bold text-gray-600">Gym</span>
+            </label>
+            <label class="flex items-center cursor-pointer group">
+                <input type="checkbox" id="filter-sports" class="hidden peer">
+                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center peer-checked:bg-blue-600 peer-checked:text-white transition group-hover:scale-110">
+                    <i class="fas fa-running"></i>
+                </div>
+                <span class="ml-2 text-sm font-bold text-gray-600">Sports</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <main class="max-w-7xl mx-auto px-4 py-20">
+        <div class="mb-12">
+            <h2 class="text-4xl font-black text-gray-900 mb-2">Global Collections</h2>
+            <p class="text-gray-500 font-medium">Discover our world-renowned hotels and resorts.</p>
+        </div>
+
+        <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <!-- Dynamic Hotels -->
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadHotels();
+        });
+
+        async function checkAuth() {
+            const response = await fetch('api/auth.php?action=check');
+            const result = await response.json();
+            const authSection = document.getElementById('auth-section');
+            
+            if (result.logged_in) {
+                const profilePic = result.user.profile_pic.startsWith('http') 
+                    ? result.user.profile_pic 
+                    : `assets/uploads/profiles/${result.user.profile_pic}`;
+                
+                authSection.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-xs font-black text-blue-900 uppercase tracking-tighter">${result.user.name}</p>
+                            <button onclick="logout()" class="text-[10px] text-gray-400 font-bold hover:text-blue-600 uppercase tracking-widest">Log Out</button>
+                        </div>
+                        <img src="${profilePic}" class="w-10 h-10 rounded-full object-cover border-2 border-blue-100 shadow-sm" onerror="this.src='https://ui-avatars.com/api/?name=${result.user.name}&background=0D8ABC&color=fff'">
+                    </div>
+                `;
+            }
+        }
+
+        async function logout() {
+            await fetch('api/auth.php?action=logout');
+            window.location.reload();
+        }
+
+        async function loadHotels(params = '') {
+            const response = await fetch(`api/hotels.php?${params}`);
+            const hotels = await response.json();
+            const grid = document.getElementById('hotels-grid');
+            
+            grid.innerHTML = hotels.map(hotel => `
+                <div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border group">
+                    <div class="h-72 overflow-hidden relative">
+                        <img src="${hotel.image_url}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${hotel.name}">
+                        <div class="absolute top-6 left-6 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-xs font-black text-blue-900 shadow-lg">
+                            ${hotel.country.toUpperCase()}
+                        </div>
+                        <div class="absolute bottom-6 right-6 flex gap-2">
+                            ${hotel.has_pool ? '<div class="w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-blue-600 text-xs shadow-lg"><i class="fas fa-swimming-pool"></i></div>' : ''}
+                            ${hotel.has_gym ? '<div class="w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-blue-600 text-xs shadow-lg"><i class="fas fa-dumbbell"></i></div>' : ''}
+                            ${hotel.has_sports ? '<div class="w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-blue-600 text-xs shadow-lg"><i class="fas fa-running"></i></div>' : ''}
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <div class="flex text-yellow-400 text-[10px] mb-1">
+                                    ${Array(hotel.stars).fill('<i class="fas fa-star mr-0.5"></i>').join('')}
+                                </div>
+                                <h3 class="text-2xl font-black text-gray-900">${hotel.name}</h3>
+                                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">${hotel.city}</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-8 line-clamp-2 leading-relaxed font-medium">${hotel.description}</p>
+                        <div class="border-t pt-6 flex justify-between items-center">
+                            <div class="text-left">
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-tighter">Dining</p>
+                                <p class="text-xs font-bold text-gray-700 truncate w-32">${hotel.food_options.split(',')[0]}</p>
+                            </div>
+                            <a href="hotel-details.html?id=${hotel.id}" class="bg-gray-900 text-white px-6 py-3 rounded-xl text-xs font-black hover:bg-blue-600 transition shadow-xl">EXPLORE</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function performSearch() {
+            const country = document.getElementById('country-select').value;
+            const stars = document.getElementById('star-select').value;
+            const pool = document.getElementById('filter-pool').checked ? 1 : 0;
+            const gym = document.getElementById('filter-gym').checked ? 1 : 0;
+            const sports = document.getElementById('filter-sports').checked ? 1 : 0;
+            
+            const params = new URLSearchParams({
+                country, stars, pool, gym, sports
+            });
+            loadHotels(params.toString());
+        }
+
+        ['filter-pool', 'filter-gym', 'filter-sports'].forEach(id => {
+            document.getElementById(id).addEventListener('change', performSearch);
+        });
+    </script>
+</body>
+</html>
